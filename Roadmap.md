@@ -8,4 +8,4 @@
 * Create a Incident grouping tool, to allow single link play back on a complete incident.
 * Create user email alerts on talk group/unit activity
 * Adding amazon adds
-* Support for mutiple radio systems (to store duplicate TG/Unit IDs)
+* Support for multiple radio systems (to store duplicate TG/Unit IDs)
