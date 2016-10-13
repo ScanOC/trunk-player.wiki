@@ -1,4 +1,4 @@
-* Working on removing any hard-coded stuff for my area (~~scan lists and talk groups~~done)
+* ~~Working on removing any hard-coded stuff for my area (scan lists and talk groups)~~
 * ~~Add django-all-auth so people can sign in with their current accounts~~
 * Adding mailer for forgot password (might be part of all auth)
 * Extend the time you stay logged into the site
