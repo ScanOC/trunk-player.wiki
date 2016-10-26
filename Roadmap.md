@@ -1,6 +1,6 @@
 * ~~Working on removing any hard-coded stuff for my area (scan lists and talk groups)~~
 * ~~Add django-all-auth so people can sign in with their current accounts~~
-* Adding mailer for forgot password (might be part of all auth)
+* ~~Adding mailer for forgot password (might be part of all auth)~~
 * Extend the time you stay logged into the site
 * Allow user created scan lists
 * ~~TG lockout, while in a scan list add the ability to lock out a TG for the time you are viewing that page~~
