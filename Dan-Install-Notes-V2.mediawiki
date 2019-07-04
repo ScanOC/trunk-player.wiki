@@ -2,8 +2,8 @@ Below is a new set (as of July 2019) of install notes from dkettmann@gmail.com. 
 
 I am putting them here in hopes they can be edited as needed and become a good guide to installing Both trunk-recorder and trunk-player. Thanks agian Dan for posting.
 
-***** Begin new notes, begin "quote block" formatting
-____
+***** Begin new notes, trying MediaWiki pre tag format
+<pre>
 $$INTRO
 
 Back in January of this year 2019 I installed/wrestled-to-submission my first system of the Ubuntu:trunk-recorder/trunk-player variety.  At the time I made what I then thought might be helpful braindump type notes, but which now in retrospect look very disorganized and increasingly incorrect as I learn more. Very incorrect at many points.
@@ -528,6 +528,4 @@ Filesystem                         Size  Used Avail Use% Mounted on
 udev                               3.9G     0  3.9G   0% /dev
 tmpfs                              786M  1.2M  785M   1% /run
 /dev/mapper/ubuntu--vg-ubuntu--lv  454G  3.8G  432G   1% /
-____
-
-
+</pre>
