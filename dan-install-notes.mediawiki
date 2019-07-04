@@ -1,3 +1,4 @@
+<h2> Install Notes Version 2 </h2>
 Formatting below is lacking, suggest use of Google Groups post here for better view: https://groups.google.com/forum/#!topic/trunk-player/RFjwDvONMCA
 
 <pre>
