@@ -1,0 +1,533 @@
+Below is a new set (as of July 2019) of install notes from dkettmann@gmail.com. These replace an older set that were posted to the Trunk-Player google mailing list [Original Message](https://groups.google.com/forum/?utm_medium=email&utm_source=footer#!topic/trunk-player/CR70pVzA6pk) and which are archived there.
+
+I am putting them here in hopes they can be edited as needed and become a good guide to installing Both trunk-recorder and trunk-player. Thanks agian Dan for posting.
+
+***** Begin new notes, begin "quote block" formatting
+____
+$$INTRO
+
+Back in January of this year 2019 I installed/wrestled-to-submission my first system of the Ubuntu:trunk-recorder/trunk-player variety.  At the time I made what I then thought might be helpful braindump type notes, but which now in retrospect look very disorganized and increasingly incorrect as I learn more. Very incorrect at many points.
+
+What follows is an attempt to do better.  These are notes (punched up and annotated a bit as I reflect) which I took real-time as I did my 3rd-ish install of this type of setup .  This target system was Local County, a p25 phase 1 system.  I learned a lot this install, as I do every time, and wanted to summarize what I know while I remember it. Some references are made to FIRST which was a p25 phase 2 system I built before this. I stole config files from it and learned a lot on that one too.
+
+This assumes a computer with a fresh install of ubuntu and the needed number of rtl dongles to cover your spectrum.  Finding the ppm values, freq spread, control channels etc is out of scope of this doc. Think guardrails/framework/tips, not guide.
+
+Where I show my config files, a beginner would probably be better served to follow the wiki/guides and examples included in the software.  In some cases, and especially in encode.sh, I have heavily changed configs over time to bolt-on streaming features, or it has gained deadwood from failed attempts at something.  But they may add value to show what works for me at this point in time. And worst case, I *think* I have commented out any functional changes so they would probably work in a pinch. I've made a weak attempt to obscure the system but just barely.
+
+In a more mature installed system of mine I have hacked together a streaming solution with shoutcast and liquid.  If I decide to run any streams from any of these recent builds I might make further notes on that process. Broadly I can only point towards the handful of helpful wikis on radioreference regarding op25 and liquidsoap.  Those wikis and the forum posts of many people(but especially Boatbod) there were key. But that's for another day. Crawl before walk.
+
+/////END INTRO
+
+
+-Install Ubuntu 18.04 lts I used server,everything will be command line.(optional/recommended: with LVM option during install to enable ability to revert to snapshots using tips at bottom)
+-Tip:  If you check the box for "OpenSSH" during the install, after first boot you can ssh in to the box and do everything from a remote machine.
+
+## First boot
+
+#Expand the LVM volume to something reasonable and run resize2fs per bottom of this guide
+
+#Run updates on Ubuntu
+sudo apt-get update
+sudo apt-get upgrade
+
+#load prerequisites for trunk-recorder and general rtl stuff
+sudo apt-get install gnuradio gr-osmosdr librtlsdr-dev libuhd-dev swig gnuplot-x11 git cmake openssl libssl-dev libboost-all-dev
+
+#(optional to remove kernel built-in rtl stuff. (I did it)): Do the blocklist, its easy! from here:  https://www.reddit.com/r/RTLSDR/wiki/blacklist_dvb_usb_rtl28xxu
+
+#Might need to reboot after installing all the usb stuff, updates, and especially if you did the blocklist
+
+# rtl_test should show/verify your devices and the index/device # you'll use inside config.json. Control-C to exit it.
+
+
+###### Okay now with the prerequisites installed and devices showing in rtl_test,
+###### lets start to install trunk-recorder which will end up in ~/trunk-build
+
+-------
+#from ~
+mkdir trunk-build
+git clone https://github.com/robotastic/trunk-recorder.git
+cd trunk-build
+sudo cmake ../trunk-recorder
+make
+--------
+
+#I probably don't need to sudo this, but I delete the test-only directory in a bit and it is re-created correctly by git clone later on. No foul.
+sudo mkdir /home/radio/trunk-player/audio_files
+sudo chmod 777 /home/radio/trunk-player/audio_files
+
+
+Using this config.json
+******************************
+
+{
+    "sources": [{
+        "center": 855000000,
+        "rate": 2400000,
+        "ppm": -1.0,
+        "gain": 300,
+        "digitalRecorders": 12,
+        "modulation": "qpsk",
+        "driver": "osmosdr",
+        "device": "rtl=0"
+    }, {
+        "center": 857000000,
+        "rate": 2400000,
+        "ppm": -1.0,
+        "gain": 300,
+        "digitalRecorders": 12,
+        "modulation": "qpsk",
+        "driver": "osmosdr",
+        "device": "rtl=1"
+    }, {
+        "center": 859000000,
+        "rate": 2400000,
+        "ppm": -1.0,
+        "gain": 300,
+        "digitalRecorders": 12,
+        "modulation": "qpsk",
+        "driver": "osmosdr",
+        "device": "rtl=2"
+    }, {
+        "center": 861000000,
+        "rate": 2400000,
+        "ppm": -1.0,
+        "gain": 300,
+        "digitalRecorders": 12,
+        "modulation": "qpsk",
+        "driver": "osmosdr",
+        "device": "rtl=3"
+        }],
+    "systems": [{
+        "control_channels": [856212500],
+        "type": "p25",
+        "shortName": "county",
+        "talkgroupsFile": "first.csv",
+        "maxDuration": "240",
+        "uploadScript": "encode-local-sys-0.sh"
+    }],
+        "captureDir": "/home/radio/trunk-player/audio_files"
+}
+
+************************
+
+
+------CHECKPOINT/Achievement--------
+./recorder should now work. will bark about missing encoder.sh but that's ok
+------------------------
+
+##### TRUNK PLAYER INSTALL
+
+#####!!!!prepare to make the env per the TR wiki/docs located here: https://trunk-player.readthedocs.io/en/latest/index.html
+sudo apt-get install python-pip python3-dev virtualenv redis-server python3-pip postgresql libpq-dev postgresql-client postgresql-client-common git
+
+
+#####do delete while in home dir. Trunk-player won't pull down if trunk-player exists with stuff in it.  We only used to test recorder output in above.
+sudo rm -r ~/trunk-player
+
+################!!!!! USING SUDO ON GIT CLONE CAUSES HUGE DOWNSTREAM ISSUES WITH EVERYTHING ELSE NEEDING SUDO. DON'T DO IT! #############
+git clone https://github.com/ScanOC/trunk-player.git
+cd trunk-player
+
+### in times before this I needed sudo because sudo git made the directory as root.  NO MORE!
+virtualenv -p python3 env --prompt='(Trunk Player)'
+
+#enter the environment (deactivate command to exit)
+source env/bin/activate
+
+#while now in environment, do this.  NO SUDO, so happy about that.
+pip install -r requirements.txt
+
+######## THIS IS GOOD TEST while still in env, Cntl-C to end after successful start.
+./manage.py runworker
+
+#### if manage.py give local_override error, look closer and prob see using wrong python version. Are you in the environment?
+#### if manage.py give Django error seems it could be because pip was ran as root and shouldn't, can test by sudo ./manage.py runworker
+
+#exit out of env
+deactivate
+
+
+#####Checkpoint/Achievement: Player's manage.py runs in environment
+
+
+### time to make settings_local.py
+cd ~/trunk-player/trunk_player
+
+
+using this settings_local.py modified from FIRST system
+***********************************************************************************
+# Local devel Settings
+import os
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LOCAL_SETTINGS = True
+
+DEBUG = True
+
+ALLOWED_HOSTS = ['*']
+
+# Make this unique, and don't share it with anybody.
+# You can use http://www.miniwebtool.com/django-secret-key-generator/
+# to create one.
+SECRET_KEY = 'foxfoxfox'
+
+# Added line to prevent CSRF verification errors with Django
+SECURE_PROXY_SSL_HEADER = ()
+
+# Name for site
+SITE_TITLE = 'Local County'
+SITE_EMAIL = '@twitterhandle'
+DEFAULT_FROM_EMAIL='Trunk-Player WebSite <scanner-web-help@example.com>'
+
+# Set this to the location of your audio files
+AUDIO_URL_BASE = '/audio_files/'
+
+# Allow TalkGroup access restrictions
+ACCESS_TG_RESTRICT = False
+
+TIME_ZONE = 'America/New_York'
+
+# Postgres database setup
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql_psycopg2',
+        'NAME': 'tplayer', # Database Name
+        'USER': 'trunk_player_user', # Database User Name
+        'PASSWORD': 'foxfoxfox', # Database User Password
+        'HOST': 'localhost',
+        'PORT': '',
+    }
+}
+
+
+*********************************************************
+
+#now database time
+
+sudo su - postgres
+psql
+
+#once in psql prompt, put in same init as FIRST
+CREATE USER trunk_player_user WITH PASSWORD 'foxfoxfox';
+CREATE DATABASE tplayer;
+GRANT ALL PRIVILEGES ON DATABASE tplayer TO trunk_player_user;
+ALTER ROLE trunk_player_user SET client_encoding TO 'utf8';
+ALTER ROLE trunk_player_user SET default_transaction_isolation TO 'read committed';
+ALTER ROLE trunk_player_user SET timezone TO 'UTC';
+
+##exit psql
+\q
+
+##exit postgres user acct
+exit
+
+### time to go back into virtualenv and initialize the db
+### maybe this is good test of settings_local and the db init.  migrate should run a bit and no errors
+
+# while in ~/trunk-player dir
+source env/bin/activate
+./manage.py migrate
+
+# while still in environment
+./manage.py createsuperuser
+
+## optional to test the webserver with this.  might be on port 80 despite below. this part covered better per wiki
+./manage.py runserver 0.0.0.0:8000
+
+
+################## Supervisor config (*cite supervisor subsection at bottom of TP Wiki)
+
+#get normal package, not sup4,etc.
+sudo apt-get install supervisor
+
+#make a supervisor.conf in the trunk-player/trunk_player.  I am using this file which has been unchanged over a few systems
+vi supervisor.conf
+
+
+************************************************************************
+
+[group:trunkplayer]
+programs=trunkplayer_asgi_daphne, trunkplayer_asgi_workers, trunkplayer_add_transmission_workers
+priority=999
+
+
+[program:trunkplayer_asgi_daphne]
+user=radio
+redirect_stderr=true
+stdout_logfile=/home/radio/trunk-player/logs/daphne.log
+directory=/home/radio/trunk-player
+command=/home/radio/trunk-player/env/bin/daphne -u daphne trunk_player.asgi:channel_layer --port 7055 --bind 127.0.0.1
+
+[program:trunkplayer_asgi_workers]
+user=radio
+redirect_stderr=true
+stdout_logfile=/home/radio/trunk-player/logs/runworker_%(process_num)02d.log
+command=/home/radio/trunk-player/env/bin/python /home/radio/trunk-player/manage.py runworker
+process_name=asgi_worker%(process_num)s
+stopasgroup=true
+numprocs=4
+
+[program:trunkplayer_add_transmission_workers]
+user=radio
+redirect_stderr=true
+stdout_logfile=/home/radio/trunk-player/logs/add_transmission_worker_%(process_num)02d.log
+command=/home/radio/trunk-player/env/bin/python /home/radio/trunk-player/manage.py add_transmission_worker
+process_name=add_transmission_worker%(process_num)s
+stopasgroup=true
+numprocs=4
+
+************************************************************************
+
+#now link it, read it, and restart sup.  note the colon at end of last.  its important and easy to miss
+sudo ln -s /home/radio/trunk-player/trunk_player/supervisor.conf /etc/supervisor/conf.d/trunk_player.conf
+sudo supervisorctl reread
+sudo supervisorctl update
+sudo supervisorctl restart trunkplayer:
+
+
+
+######### Moving on to Local_Audio part of TP wiki
+
+#install nginx
+sudo apt-get install nginx
+
+
+##Use the following trunk_player.nginx in trunk-player/trunk_player folder
+
+
+
+********************************************************************
+
+# Sample nginx config file for trunk-player
+# Enable upgrading of connection (and websocket proxying) depending on the
+# presence of the upgrade field in the client request header
+#map \$http_upgrade \$connection_upgrade {
+#default upgrade;
+#'' close;
+#}
+
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+# the upstream component nginx needs to connect to
+upstream trunkplayer {
+    # server unix:///path/to/your/mysite/mysite.sock; # for a file socket
+    server 127.0.0.1:7055; # for a web port socket (we'll use this first)
+}
+
+server {
+    listen         80 default_server;
+    server_name    _
+    charset     utf-8;
+
+    client_max_body_size 75M;   # adjust to taste
+
+    # audio_files
+    location /audio_files  {
+        alias /home/radio/trunk-player/audio_files/;
+    }
+
+    location /static {
+        alias /home/radio/trunk-player/static; # your Django project's static files - amend as required
+    }
+
+    location / {
+        # Match PNG Icons
+        location ~ /.*.png$ {
+            root /home/radio/trunk-player/icons/;
+        }
+        # Pass request to the upstream alias
+        proxy_pass http://trunkplayer;
+        # Require http version 1.1 to allow for upgrade requests
+        proxy_http_version 1.1;
+
+        # We want proxy_buffering off for proxying to websockets.
+        proxy_buffering off;
+
+        # http://en.wikipedia.org/wiki/X-Forwarded-For
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+
+        # enable this if you use HTTPS:
+        # proxy_set_header X-Forwarded-Proto https;
+
+        # pass the Host: header from the client for the sake of redirects
+        proxy_set_header Host $http_host;
+
+        # We've set the Host header, so we don't need Nginx to muddle
+        # about with redirects
+        proxy_redirect off;
+
+        # Depending on the request value, set the Upgrade and
+        # connection headers
+        proxy_set_header Upgrade $http_upgrade;
+
+        proxy_set_header Connection $connection_upgrade;
+
+        proxy_set_header X-Forwarded-Proto https;
+
+    }
+}
+
+*************************************************************
+
+
+
+####Now link up the .nginx settings and remove something then restart
+sudo ln -s /home/radio/trunk-player/trunk_player/trunk_player.nginx /etc/nginx/sites-enabled/
+sudo rm /etc/nginx/sites-enabled/default
+sudo systemctl restart nginx
+
+### back out of trunk_player dir into trunk-player parent dir then
+source env/bin/activate
+./manage.py collectstatic --noinput
+deactivate
+
+
+
+###############CHECKPOINT TRUNK PLAYER BASIC SETUP COMPLETE
+### This should have the barebones site going but no data to show.  Now build encode.sh to tie in trunk recorder.
+
+### First we need sox and lame for encode script
+sudo apt-get install sox lame
+
+###now go to trunk-build dir and make the encode-local-sys-0.sh
+
+
+###Here's the script running on FIRST
+
+************************************************************************
+
+#! /bin/bash
+# Sample file for loading local files into trunk-player
+# Dylan Reinhold 03/10/2017
+# Project https://github.com/ScanOC/trunk-player
+#-------------------------------------------------------
+echo "Encoding: $1"
+CSV_FILE="/home/radio/trunk-build/xxx.csv"
+filename="$1"
+basename="${filename%.*}"
+filename_only=$(basename $basename)
+mp3encoded="$basename.mp3"
+json="$basename.json"
+web_dir=$(dirname $filename | cut -d/ -f6-)"/"
+system=0 # Change this for each system
+dir="$(dirname $filename)"
+mp3=${dir}/${filename_only}.mp3
+
+
+# Hack the JSON to add play length and source
+len=$(soxi -D $filename)
+
+head -n-2 $json > $json.new
+echo "\"play_length\": $len," >> $json.new
+echo "\"source\": 0," >> $json.new
+tail -n2 $json >> $json.new
+mv $json.new $json
+
+# this is for streamthis - lets convert to mp3 here, then delete the .wav on exit
+# Start by finding the alpha tag for the talk-group:
+tg="$( cut -d '-' -f 1 <<< "$filename_only" )"
+ALPHA=`grep "^${tg}," ${CSV_FILE} | cut -d , -f 4`
+CTIME=`date +%R`
+FULLTAG="$ALPHA , Recorded at:$CTIME"
+
+if [ -z "$ALPHA" ]
+then
+        ALPHA="TG: ${tg}"
+fi
+
+#if [ -n  "$ALPHA" ]
+#then
+#       curtime="$(date +%R)"
+#       echo "Time is $curtime"
+#       ALPHA.=`date +%R`
+#       echo "CompleteAlpha is $ALPHA"
+#fi
+
+
+
+###lame --preset voice $filename $mp3encoded
+#lame --nohist --gain 8 --preset voice $filename $mp3encoded
+lame --nohist --gain 8 --preset voice --tt "${FULLTAG}" $filename $mp3encoded
+
+
+
+cd /home/radio/trunk-player
+. env/bin/activate
+./manage.py add_transmission $basename --verbose --web_url=$web_dir --system=$system
+#rm -f $filename $json
+rm -f $filename
+#/home/radio/liquid/streamthis $mp3
+#/home/radio/liquid/streamthisfire $mp3
+
+********************************************************************************************
+
+
+###### script will have bad permissions and I am bad at permissions so I do
+sudo chmod 755 encode-local-sys-0.sh
+
+
+#######End Notes
+# Just run ./recorder now, it should fire off the script, pitch it to the workers that are running under supervisor, or maybe it pitches via ./manage.py call in encode.sh w/o worker help. Not sure on this.
+# Logs will be mainly in trunk-recorder/logs
+# If you made a snap you can remove it now, or let it eventually fill and die.
+
+
+CONTROL NOTES
+================
+sudo systemctl restart nginx
+sudo supervisorctl status
+
+
+Running Site Tweaks
+============================
+Radio->Plans->Members = 0 to make no time limit
+
+
+Thoughts/Impressions/Leftovers
+====================
+- I didn't do a single bit of the .tsv or .csv work. I think skipping op25 helped there. Will prob need to if need to stream(i.e. do logic/work at the recorder level).
+- using sudo on the git clone to make the trunk-player direction *really* screwed me.  The permissions it set caused me hours of headache over multiple installs. I always chalked it up to wrong python version, or wrong pip version, etc.  The issue killing me was that by having root make the folder via git, subsequent steps needed to have sudo which made a final target of kicking off via supervisor/non-root very hard.
+- keep it simple. make the user name radio during OS install.  keep the audio_files inside ~/trunk-player
+-- (best I can tell) trunk_player.nginx needs the full /home/radio/trunk-player/audio_files/
+-- (best I can tell) settings_local.py needs just the relative part /audio-files/
+
+
+############# LVM notes ############
+
+#display all info (even rebuilding snaps)
+sudo lvs -a
+
+#make a snapshot
+sudo lvcreate -s -n snap -L 5g foo/bar
+
+#restore to snap
+sudo lvconvert --merge ubuntu-vg/(snap name)
+
+#remove a snap
+lvremove -f /dev/system/snap_data
+  Logical volume "snap_data" successfully removed
+
+# We need to resize the logical volume to use all the available space of the volume group
+$ lvm
+lvm> lvextend -l 100%FREE /dev/ubuntu-vg/ubuntu-lv
+lvm> exit
+
+# And then, we need to resize the file system to use the new available space in the logical volume
+$ resize2fs /dev/ubuntu-vg/ubuntu-lv
+resize2fs 1.44.1 (24-Mar-2018)
+Filesystem at /dev/ubuntu-vg/ubuntu-lv is mounted on /; on-line resizing required
+old_desc_blocks = 1, new_desc_blocks = 58
+The filesystem on /dev/ubuntu-vg/ubuntu-lv is now 120784896 (4k) blocks long.
+
+# Finally, you can check that you now have available space:
+$ df -h
+Filesystem                         Size  Used Avail Use% Mounted on
+udev                               3.9G     0  3.9G   0% /dev
+tmpfs                              786M  1.2M  785M   1% /run
+/dev/mapper/ubuntu--vg-ubuntu--lv  454G  3.8G  432G   1% /
+____
+
+
