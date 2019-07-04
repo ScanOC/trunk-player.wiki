@@ -1,3 +1,5 @@
+Formatting below is lacking, suggest use of Google Groups post here for better view: https://groups.google.com/forum/#!topic/trunk-player/RFjwDvONMCA
+
 <pre>
 Below is a new set (as of July 2019) of install notes from dkettmann@gmail.com. These replace an older set that were posted to the Trunk-Player google mailing list [Original Message](https://groups.google.com/forum/?utm_medium=email&utm_source=footer#!topic/trunk-player/CR70pVzA6pk) and which are archived there.
 
