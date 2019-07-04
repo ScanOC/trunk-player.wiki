@@ -1,10 +1,12 @@
+<pre>
+
 Below is a new set (as of July 2019) of install notes from dkettmann@gmail.com. These replace an older set that were posted to the Trunk-Player google mailing list [Original Message](https://groups.google.com/forum/?utm_medium=email&utm_source=footer#!topic/trunk-player/CR70pVzA6pk) and which are archived there.
 
 I am putting them here in hopes they can be edited as needed and become a good guide to installing Both trunk-recorder and trunk-player. Thanks agian Dan for posting.
 
-***** Begin new notes, trying markdown tilde block
-~~~~~
 $$INTRO
+
+(A note on formatting: Trying to get this text into the github wiki in a raw format is hard to me. I've settled on wrapping in a MediaWiki pre tag but it prevents lines wrapping. Any helpful edit appreciated, but in meantime perhaps copy and paste this in to your preferred text editor for easier reading?)
 
 Back in January of this year 2019 I installed/wrestled-to-submission my first system of the Ubuntu:trunk-recorder/trunk-player variety.  At the time I made what I then thought might be helpful braindump type notes, but which now in retrospect look very disorganized and increasingly incorrect as I learn more. Very incorrect at many points.
 
@@ -15,6 +17,8 @@ This assumes a computer with a fresh install of ubuntu and the needed number of 
 Where I show my config files, a beginner would probably be better served to follow the wiki/guides and examples included in the software.  In some cases, and especially in encode.sh, I have heavily changed configs over time to bolt-on streaming features, or it has gained deadwood from failed attempts at something.  But they may add value to show what works for me at this point in time. And worst case, I *think* I have commented out any functional changes so they would probably work in a pinch. I've made a weak attempt to obscure the system but just barely.
 
 In a more mature installed system of mine I have hacked together a streaming solution with shoutcast and liquid.  If I decide to run any streams from any of these recent builds I might make further notes on that process. Broadly I can only point towards the handful of helpful wikis on radioreference regarding op25 and liquidsoap.  Those wikis and the forum posts of many people(but especially Boatbod) there were key. But that's for another day. Crawl before walk.
+
+Finally big thank yous to Dylan (the author of this software), the author(s) of Trunk-Recorder, and the others who made the code that I subsequently mangled.
 
 /////END INTRO
 
@@ -528,4 +532,4 @@ Filesystem                         Size  Used Avail Use% Mounted on
 udev                               3.9G     0  3.9G   0% /dev
 tmpfs                              786M  1.2M  785M   1% /run
 /dev/mapper/ubuntu--vg-ubuntu--lv  454G  3.8G  432G   1% /
-~~~~~
+</pre>
