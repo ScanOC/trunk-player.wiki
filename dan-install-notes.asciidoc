@@ -1,13 +1,11 @@
-<h2> Install Notes Version 2 </h2>
-Formatting below is lacking, suggest use of Google Groups post here for better view: https://groups.google.com/forum/#!topic/trunk-player/RFjwDvONMCA
+ Install Notes Version 2 
 
-<pre>
+
 Below is a new set (as of July 2019) of install notes from dkettmann@gmail.com. These replace an older set that were posted to the Trunk-Player google mailing list [Original Message](https://groups.google.com/forum/?utm_medium=email&utm_source=footer#!topic/trunk-player/CR70pVzA6pk) and which are archived there.
 
 I am putting them here in hopes they can be edited as needed and become a good guide to installing Both trunk-recorder and trunk-player. Thanks agian Dan for posting.
 
 $$INTRO
-
 (A note on formatting: Trying to get this text into the github wiki in a raw format is hard to me. I've settled on wrapping in a MediaWiki pre tag but it prevents lines wrapping. Any helpful edit appreciated, but in meantime perhaps copy and paste this in to your preferred text editor for easier reading?)
 
 Back in January of this year 2019 I installed/wrestled-to-submission my first system of the Ubuntu:trunk-recorder/trunk-player variety.  At the time I made what I then thought might be helpful braindump type notes, but which now in retrospect look very disorganized and increasingly incorrect as I learn more. Very incorrect at many points.
