@@ -131,4 +131,4 @@ update-locale LANG=en_US.UTF-8
 reboot
 ```
 
-Trunk-Recorder is now installed... Proceed to [Trunk-Player Installation Wiki](https://github.com/s3m1s0n1c/trunk-player/wiki/Trunk-Player-Installation)
+Trunk-Recorder is now installed... Proceed to [Trunk-Player Installation Wiki](https://github.com/ScanOC/trunk-player/wiki/Trunk-Player-Installation)
