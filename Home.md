@@ -9,4 +9,5 @@ The audio files are recorded using [Trunk-Recorder](https://github.com/robotasti
 You can find all information on how to install Trunk-Player and Trunk-Recorder here...
 
 Step 1 - [Install Trunk-Recorder](https://github.com/ScanOC/trunk-player/wiki/Trunk-Recorder-Installation)
+
 Step 2 - [Install Trunk-Player](https://github.com/ScanOC/trunk-player/wiki/Trunk-Player-Installation)
