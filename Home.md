@@ -13,4 +13,4 @@ Step 1 - [Install Trunk-Recorder](https://github.com/ScanOC/trunk-player/wiki/Tr
 Step 2 - [Install Trunk-Player](https://github.com/ScanOC/trunk-player/wiki/Trunk-Player-Installation)
 
 ## Extras
-[Trunk Player Munin Stats Plugin]
+[[Trunk Player Munin Stats Plugin]]
