@@ -1,6 +1,6 @@
 Here is a python3 based script to graph trunk player stats:
 
-A guide to install can be inferred from my Trunk Player stats plugin page [link](https://github.com/robotastic/trunk-recorder/wiki/Monitoring-system-performance,-activity-&-email-alerts#munin-trunk-recorder-call-activity-plugin)
+A guide to install the plugin/munin can be inferred from my Trunk Player stats plugin page [link](https://github.com/robotastic/trunk-recorder/wiki/Monitoring-system-performance,-activity-&-email-alerts)
 
 ```
 #!/usr/bin/python3
