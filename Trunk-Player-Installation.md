@@ -10,7 +10,7 @@ Below are the prerequisites you will need to get Trunk-Player working.
 
 1) Install Prerequisites for Trunk-Player to work
 ```
-sudo apt-get install python-pip python3-dev virtualenv redis-server python3-pip postgresql libpq-dev postgresql-client postgresql-client-common git
+sudo apt-get install python3-pip python3-dev virtualenv redis-server python3-pip postgresql libpq-dev postgresql-client postgresql-client-common git
 ```
 2) Delete Trunk-Player directory use to tested Trunk-Recorder. <br>
 Trunk-player won't pull down if trunk-player exists with stuff in it.  
