@@ -2,7 +2,7 @@
 
 Below are the prerequisites you will need to get Trunk-Player working. 
 
-* Python3
+* Python3.10 Minimum. Django 5.x will not run under this.
 * Redis Server
 * Postgresql Database
 
