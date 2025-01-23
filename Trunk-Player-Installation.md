@@ -159,6 +159,15 @@ source env/bin/activate
 ```
 ./manage.py migrate
 ```
+> Quick Note: If SQL v15+ this might fail with error "psycopg2.errors.InsufficientPrivilege: permission denied for schema public". If so, follow previous process to sudo into postgres account and once back in psql run the following:\
+> postgres=# \c tplayer\
+> You are now connected to database "tplayer" as user "postgres".\
+> tplayer=# GRANT CREATE ON SCHEMA public TO trunk_player_user;\
+> GRANT\
+> tplayer=#\
+> (cite: https://stackoverflow.com/questions/38944551/steps-to-troubleshoot-django-db-utils-programmingerror-permission-denied-for-r )
+
+
 7) Create super user in Trunk-Player
 ```
 ./manage.py createsuperuser
